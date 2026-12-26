@@ -53,10 +53,28 @@ const ItemSeparator = () => <View style={styles.separator} />;
 
 const SingleRepository = () => {
     const { id } = useParams();
-    const { data, loading, error } = useQuery(GET_REPOSITORY, {
-        variables: { id },
+    const variables = { id, first: 3 };
+    const { data, loading, fetchMore, error } = useQuery(GET_REPOSITORY, {
+        variables: variables,
         fetchPolicy: 'cache-and-network',
     });
+
+    const handleFetchMore = () => {
+        const canFetchMore = !loading && data?.repository?.reviews.pageInfo?.hasNextPage;
+
+        if(!canFetchMore) {
+            return;
+        } else {
+            console.log('Fetching more reviews...');
+        }
+
+        fetchMore({
+            variables:{
+                after: data.repository.reviews.pageInfo.endCursor,
+                ...variables
+            }
+        });
+    };
 
     const handleViewUrl = async (url) => {
         const supported = await Linking.canOpenURL(url);
@@ -94,6 +112,10 @@ const SingleRepository = () => {
             ItemSeparatorComponent={ItemSeparator}
             renderItem={({ item }) => <ReviewItem review={item} />}
             keyExtractor={(review) => review.id}
+            onEndReached={handleFetchMore}
+            onEndReachedThreshold={0.5}
+            ListFooterComponent={loading ? <Text>Loading more reviews...</Text> : null}
+            ListEmptyComponent={<Text>No reviews found</Text>}
             ListHeaderComponent={
                 <RepositoryHeader
                     repository={repository}

@@ -57,6 +57,8 @@ const AppBar = () => {
         <View style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollView} horizontal>
                 <AppBarTap title="Repositories" route="/" />
+                {data.me && (<AppBarTap title="Create a Review" route="/review/create" />)}
+                {data.me && (<AppBarTap title="My reviews" route="/review/me" />)}
                 {data.me ? 
                     (
                         <Pressable onPress={handleLogout}>
@@ -70,7 +72,7 @@ const AppBar = () => {
                         <AppBarTap title="Sign In" route="/signin" />
                     )
                 }
-                {data.me && (<AppBarTap title="Create a Review" route="/review/create" />)}
+                {!data.me && (<AppBarTap title="Sign Up" route="/signup" />)}
                 {data?.me?.username && (
                     <Text color="textBar" fontSize="subheading" fontWeight="bold">
                         Welcome 👋🏽, {data.me.username} 
